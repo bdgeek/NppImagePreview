@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cctype>
 #include <sstream>
+#include <iomanip>
 
 ImageParser::ImageParser() {
     m_htmlSrcRegex = std::wregex(LR"(src\s*=\s*["']([^"']+\.(?:png|jpg|jpeg|webp|gif|svg|bmp|ico|avif|tiff|tif))["'])", std::regex::icase);
@@ -83,9 +84,9 @@ std::vector<ImageRef> ImageParser::ParseVisibleLines(HWND hSci, const std::wstri
     LRESULT startLine = firstVisible;
     LRESULT endLine = std::min(firstVisible + linesOnScreen + 2, totalLines);
 
-    wchar_t rangeBuf[128];
-    swprintf_s(rangeBuf, L"ParseVisibleLines: lines %I64d to %I64d (total %I64d)", startLine, endLine, totalLines);
-    ParserLog(rangeBuf);
+    std::wstringstream rangeBuf;
+    rangeBuf << L"ParseVisibleLines: lines " << startLine << L" to " << endLine << L" (total " << totalLines << L")";
+    ParserLog(rangeBuf.str().c_str());
 
     for (LRESULT line = startLine; line < endLine; ++line) {
         LRESULT lineLen = ::SendMessage(hSci, SCI_LINELENGTH, line, 0);
@@ -121,17 +122,17 @@ std::vector<ImageRef> ImageParser::ParseVisibleLines(HWND hSci, const std::wstri
 
         // Only log lines that contain a dot (potential file path)
         if (wline.find(L'.') != std::wstring::npos) {
-            wchar_t logBuf[512];
-            swprintf_s(logBuf, L"Line %I64d text: [%s]", line, wline.c_str());
-            ParserLog(logBuf);
+            std::wstringstream logBuf;
+            logBuf << L"Line " << std::setw(4) << line << L" text: [" << wline << L"]";
+            ParserLog(logBuf.str().c_str());
         }
 
         std::wstring path = ExtractPath(wline);
         if (path.empty()) continue;
 
-        wchar_t logBuf[512];
-        swprintf_s(logBuf, L"Line %I64d EXTRACTED: [%s]", line, path.c_str());
-        ParserLog(logBuf);
+        std::wstringstream logBuf;
+        logBuf << L"Line " << std::setw(4) << line << L" EXTRACTED: [" << wline << L"]";
+        ParserLog(logBuf.str().c_str());
 
         size_t pos = wline.find(path);
         if (pos == std::wstring::npos) continue;
@@ -145,7 +146,9 @@ std::vector<ImageRef> ImageParser::ParseVisibleLines(HWND hSci, const std::wstri
         results.push_back(ref);
     }
 
-    swprintf_s(rangeBuf, L"ParseVisibleLines: returning %zu result(s)", results.size());
-    ParserLog(rangeBuf);
+    rangeBuf.str(L"");
+    rangeBuf.clear();
+    rangeBuf << L"ParseVisibleLines: returning " << results.size() << L" result(s)";
+    ParserLog(rangeBuf.str().c_str());
     return results;
 }

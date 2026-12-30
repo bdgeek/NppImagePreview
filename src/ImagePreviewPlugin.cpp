@@ -164,9 +164,9 @@ void ImagePreviewPlugin::ProcessVisibleLines() {
 
     auto images = m_parser->ParseVisibleLines(hSci, currentFile);
 
-    wchar_t buf[256];
-    swprintf_s(buf, L"ProcessVisibleLines: found %zu image(s)", images.size());
-    Log(buf);
+    std::wstringstream buf;
+    buf << L"ProcessVisibleLines: found " << images.size() << L" image(s)";
+    Log(buf.str().c_str());
 
     for (auto& img : images) {
         if (!currentFile.empty()) {
@@ -249,9 +249,9 @@ void ImagePreviewPlugin::OnDwellStart(int pos, int line) {
             std::lock_guard<std::mutex> lock(m_visibleLinesMutex);
             images = m_visibleImages;
         }
-        wchar_t buf[256];
-        swprintf_s(buf, L"OnDwellStart: after sync parse, found %zu image(s)", images.size());
-        Log(buf);
+        std::wstringstream buf;
+        buf <<  L"OnDwellStart: after sync parse, found " << images.size() << L" image(s)";
+        Log(buf.str().c_str());
     }
 
     if (images.empty()) { Log(L"No visible images found"); return; }
